@@ -1,7 +1,7 @@
 # Music Assistant library
 
 Keys for your Music Assistant library. Each key opens one list, playlists, artists, tracks, radio stations or podcasts, over the
-whole screen, a page at a time. Tap a name to play it on the key's Music Assistant player.
+whole screen, a page at a time. Tap a name to play it on the key's Music Assistant player. The tracks list shows each track's artist after its name.
 
 It asks Home Assistant for each page (`music_assistant.get_library`) through the Tessera app, so nothing has to be added
 to Home Assistant: no helpers, no scripts, no automations.

@@ -42,6 +42,8 @@ static const Kind KINDS[] = {
 struct Item {
   char name[52] = {};
   char uri[52] = {};
+  // A track's artists, joined with commas as far as they fit; empty for the other lists.
+  char artist[52] = {};
 };
 
 // What a tile hands the popup it opens: copies, since the popup may outlive the tile's page.
@@ -112,10 +114,17 @@ class ListPopup : public tessera::Popup {
     lv_obj_set_size(mark_, width_ + 2 * gap_, row_h_);
     ui::set_fill(mark_, tessera::Tone::BUSY, theme::TRACK);
     lv_obj_add_flag(mark_, LV_OBJ_FLAG_HIDDEN);
+    // A track's artist follows its name in the smaller body font, on the name's baseline (paint lays the two out).
+    const int artist_line = ui::line_height(Font::BODY);
     for (int i = 0; i < rows_; ++i) {
+      const int y = rows_top_ + i * row_h_ + (row_h_ - line) / 2;
       row_[i] = ui::label(c.parent, Font::BODY_LARGE, theme::INK);
       lv_obj_set_width(row_[i], width_);
-      lv_obj_set_pos(row_[i], 0, rows_top_ + i * row_h_ + (row_h_ - line) / 2);
+      lv_obj_set_pos(row_[i], 0, y);
+      artist_[i] = ui::label(c.parent, Font::BODY, theme::MUTED);
+      lv_obj_set_width(artist_[i], 1);
+      lv_obj_set_pos(artist_[i], 0, y + std::max(0, line - artist_line));
+      lv_obj_add_flag(artist_[i], LV_OBJ_FLAG_HIDDEN);
     }
 
     // The card is as high as what is in it: a part that never hides holds it at its full height, whatever shows.
@@ -174,7 +183,10 @@ class ListPopup : public tessera::Popup {
 
   void on_theme() override {
     ui::set_color(title_, theme::INK);
-    for (int i = 0; i < rows_; ++i) ui::set_color(row_[i], i == picked_ ? theme::PRESET_INK_DARK : theme::INK);
+    for (int i = 0; i < rows_; ++i) {
+      ui::set_color(row_[i], i == picked_ ? theme::PRESET_INK_DARK : theme::INK);
+      ui::set_color(artist_[i], i == picked_ ? theme::PRESET_INK_DARK : theme::MUTED);
+    }
     ui::set_fill(mark_, tessera::Tone::BUSY, theme::TRACK);
     for (int i = 0; i < 2; ++i) ui::set_color(key_text_[i], theme::INK);
     ui::set_color(page_, theme::MUTED);
@@ -242,6 +254,7 @@ class ListPopup : public tessera::Popup {
       if (!uri[0]) continue;
       snprintf(items_[count_].name, sizeof(items_[count_].name), "%s", item["name"] | uri);
       snprintf(items_[count_].uri, sizeof(items_[count_].uri), "%s", uri);
+      join_artists(item["artists"].as<JsonArrayConst>(), items_[count_].artist, sizeof(items_[count_].artist));
       ++count_;
     }
     if (count_ >= rows_) {
@@ -271,6 +284,42 @@ class ListPopup : public tessera::Popup {
     lv_obj_set_pos(mark_, -gap_, rows_top_ + row * row_h_);
     lv_obj_clear_flag(mark_, LV_OBJ_FLAG_HIDDEN);
     ui::set_color(row_[row], theme::PRESET_INK_DARK);
+    ui::set_color(artist_[row], theme::PRESET_INK_DARK);
+  }
+
+  // The names of a track's artists, joined with commas while they fit; nothing for an item without artists.
+  static void join_artists(JsonArrayConst artists, char *out, size_t size) {
+    out[0] = 0;
+    size_t used = 0;
+    for (JsonObjectConst artist : artists) {
+      const char *name = artist["name"] | "";
+      if (!name[0]) continue;
+      const size_t need = strlen(name) + (used ? 2 : 0);
+      if (used + need >= size) break;
+      used += snprintf(out + used, size - used, "%s%s", used ? ", " : "", name);
+    }
+  }
+
+  // A row: the name, and a track's artist right after it. When the two do not fit, the name gives way first, down to
+  // half the row; then the artist is cut with dots.
+  void lay_row(int i, bool shown) {
+    const char *name = shown && i < count_ ? items_[i].name : "";
+    const char *artist = shown && i < count_ ? items_[i].artist : "";
+    ui::set_text(row_[i], name);
+    if (!artist[0]) {
+      lv_obj_set_width(row_[i], width_);
+      lv_obj_add_flag(artist_[i], LV_OBJ_FLAG_HIDDEN);
+      return;
+    }
+    const int space = ui::px(10);
+    const int name_w = ui::text_width(name, Font::BODY_LARGE);
+    const int artist_w = ui::text_width(artist, Font::BODY);
+    const int w = std::min(name_w, std::max(width_ / 2, width_ - space - artist_w));
+    lv_obj_set_width(row_[i], std::max(1, w));
+    lv_obj_set_x(artist_[i], w + space);
+    lv_obj_set_width(artist_[i], std::max(1, width_ - w - space));
+    ui::set_text(artist_[i], artist);
+    lv_obj_clear_flag(artist_[i], LV_OBJ_FLAG_HIDDEN);
   }
 
   bool can_ask() const { return request_.player[0] && plugin_->config_entry()[0]; }
@@ -322,7 +371,7 @@ class ListPopup : public tessera::Popup {
     else if (count_ == 0) note = state_ != State::SHOWN ? "waiting" : favorites_ ? "no_favorites" : "none";
     ui::set_text(note_, note[0] ? plugin_->text(note) : "");
     const bool rows = !note[0];
-    for (int i = 0; i < rows_; ++i) ui::set_text(row_[i], rows && i < count_ ? items_[i].name : "");
+    for (int i = 0; i < rows_; ++i) lay_row(i, rows);
     // The keys stand only where they do something; the page number only on a page.
     set_shown(0, rows && offset_ > 0);
     set_shown(1, rows && more_);
@@ -362,7 +411,7 @@ class ListPopup : public tessera::Popup {
   uint32_t asked_ = 0, asked_at_ = 0, picked_at_ = 0;
   int width_ = 0, gap_ = 0, bar_h_ = 0, row_h_ = 0, rows_top_ = 0, keys_y_ = 0, key_w_ = 0, chip_x_ = 0, chip_w_ = 0;
   Item items_[MAX_ROWS];
-  lv_obj_t *title_{}, *mark_{}, *row_[MAX_ROWS]{}, *key_[2]{}, *key_text_[2]{}, *page_{}, *note_{}, *chip_{}, *chip_text_{};
+  lv_obj_t *title_{}, *mark_{}, *row_[MAX_ROWS]{}, *artist_[MAX_ROWS]{}, *key_[2]{}, *key_text_[2]{}, *page_{}, *note_{}, *chip_{}, *chip_text_{};
 };
 
 // The tile: a key with its title, the name it got in the editor or else the word of its list. A tap opens the list.

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.0
+- The tracks list shows each track's artist after its name, in smaller grey letters.
+
 ## 1.3.0
 - A key can open your tracks: choose **Tracks** in its **List** option.
 - The favorites key is a heart: full and red while the list shows only favorites, an outline while it shows everything.
