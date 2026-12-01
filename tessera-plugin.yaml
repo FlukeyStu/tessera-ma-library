@@ -24,6 +24,7 @@ permissions:
 # Asked when the plugin is added to a screen, and built in: one id for every key on that screen.
 inputs:
   - { id: config_entry_id, kind: text, scope: screen, label: config_entry, hint: config_entry_hint }
+  - { id: username, kind: text, scope: screen, label: username, hint: username_hint, default: charlie }
 
 tiles:
   - id: library
@@ -39,4 +40,4 @@ tiles:
     options:
       - { id: list, kind: choice, label: list, hint: list_hint, default: playlist,
           choices: [{ value: playlist, label: playlists }, { value: artist, label: artists }, { value: track, label: tracks },
-                    { value: radio, label: radio }, { value: podcast, label: podcasts }] }
+                    { value: radio, label: radio }, { value: podcast, label: podcasts }, { value: audiobook, label: audiobooks }] }

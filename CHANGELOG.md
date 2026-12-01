@@ -1,3 +1,6 @@
+## Unreleased
+- Add an Audiobooks list and a screen-level Music Assistant username (default: `charlie`) so the list can show another account’s favorites.
+
 # Changelog
 
 ## 1.4.0

@@ -6,6 +6,7 @@
     "tracks": "Tracks",
     "radio": "Radio",
     "podcasts": "Podcasts",
+    "audiobooks": "Audiobooks",
     "page": "Page {n}",
     "waiting": "Asking Music Assistant",
     "failed": "Music Assistant did not answer. Tap to try again.",
@@ -28,6 +29,9 @@
     "artists": "Artists",
     "tracks": "Tracks",
     "radio": "Radio stations",
-    "podcasts": "Podcasts"
+    "podcasts": "Podcasts",
+    "audiobooks": "Audiobooks",
+    "username": "Music Assistant username",
+    "username_hint": "The Music Assistant account whose library to show. For example: charlie."
   }
 }

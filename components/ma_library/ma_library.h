@@ -18,6 +18,8 @@ class MaLibrary : public Component, public tessera::Plugin {
   // The Music Assistant integration's config entry id, the plugin's input: a text in the firmware, never freed.
   void set_config_entry(const char *entry) { config_entry_ = entry; }
   const char *config_entry() const { return config_entry_; }
+  void set_username(const char *username) { username_ = username; }
+  const char *username() const { return username_; }
 
   void open_list(const ListRequest &request);
   // The popup is going: the core deletes it.
@@ -25,6 +27,7 @@ class MaLibrary : public Component, public tessera::Plugin {
 
  private:
   const char *config_entry_{""};
+  const char *username_{"charlie"};
   ListPopup *popup_{};
 };
 

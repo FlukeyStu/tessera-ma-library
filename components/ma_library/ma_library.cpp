@@ -35,6 +35,7 @@ static const Kind KINDS[] = {
     {"track", "tracks"},
     {"radio", "radio"},
     {"podcast", "podcasts"},
+    {"audiobook", "audiobooks"},
 };
 
 // One row: what Music Assistant's library calls it and the uri that plays it (library://playlist/12). The app cuts a
@@ -346,6 +347,7 @@ class ListPopup : public tessera::Popup {
     request["data"]["limit"] = rows_ - count_;
     request["data"]["offset"] = offset_ + fetched_;
     request["data"]["order_by"] = "name";
+    if (plugin_->username()[0]) request["data"]["username"] = plugin_->username();
     // Left out for the whole library: false would ask for what is not a favorite.
     if (favorites_) request["data"]["favorite"] = true;
     asked_ = tessera::send(plugin_, request.as<JsonObjectConst>());
