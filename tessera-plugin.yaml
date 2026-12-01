@@ -24,7 +24,7 @@ permissions:
 # Asked when the plugin is added to a screen, and built in: one id for every key on that screen.
 inputs:
   - { id: config_entry_id, kind: text, scope: screen, label: config_entry, hint: config_entry_hint }
-  - { id: username, kind: text, scope: screen, label: username, hint: username_hint, default: charlie }
+  - { id: username, kind: text, scope: screen, label: username, hint: username_hint }
 
 tiles:
   - id: library
