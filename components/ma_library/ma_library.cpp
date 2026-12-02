@@ -234,6 +234,7 @@ class ListPopup : public tessera::Popup {
     JsonDocument d;
     d["media_id"] = items_[row].uri;
     d["media_type"] = KINDS[request_.kind].type;
+    if (plugin_->username()[0]) d["username"] = plugin_->username();
     if (tessera::action(PLAY, request_.player, d)) mark_row(row);
   }
 
