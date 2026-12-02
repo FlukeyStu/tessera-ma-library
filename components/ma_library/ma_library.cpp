@@ -51,6 +51,7 @@ struct Item {
 struct ListRequest {
   char title[52] = {};
   char player[72] = {};
+  char username[32] = {};
   int kind = 0;
 };
 
@@ -234,7 +235,7 @@ class ListPopup : public tessera::Popup {
     JsonDocument d;
     d["media_id"] = items_[row].uri;
     d["media_type"] = KINDS[request_.kind].type;
-    if (plugin_->username()[0]) d["username"] = plugin_->username();
+    if (request_.username[0]) d["username"] = request_.username;
     if (tessera::action(PLAY, request_.player, d)) mark_row(row);
   }
 
@@ -348,7 +349,7 @@ class ListPopup : public tessera::Popup {
     request["data"]["limit"] = rows_ - count_;
     request["data"]["offset"] = offset_ + fetched_;
     request["data"]["order_by"] = "name";
-    if (plugin_->username()[0]) request["data"]["username"] = plugin_->username();
+    if (request_.username[0]) request["data"]["username"] = request_.username;
     // Left out for the whole library: false would ask for what is not a favorite.
     if (favorites_) request["data"]["favorite"] = true;
     asked_ = tessera::send(plugin_, request.as<JsonObjectConst>());
@@ -430,6 +431,8 @@ class LibraryTile : public tessera::Tile {
     const char *word = plugin_->text(KINDS[request_.kind].word);
     snprintf(request_.title, sizeof(request_.title), "%s", c.name && c.name[0] ? c.name : word);
     snprintf(request_.player, sizeof(request_.player), "%s", c.entity ? c.entity : "");
+    const char *account = c.options["account"] | plugin_->username();
+snprintf(request_.username, sizeof(request_.username), "%s", account);
 
     // The largest font the title fits on a line in, or the body font over as many lines as it takes.
     const Font font = ui::text_width(request_.title, Font::TITLE) <= c.width ? Font::TITLE
