@@ -32,6 +32,8 @@
     "podcasts": "Podcasts",
     "audiobooks": "Audiobooks",
     "username": "Music Assistant username",
-    "username_hint": "The Music Assistant account whose library to show. For example: charlie."
+    "username_hint": "The Music Assistant account whose library to show. For example: charlie.",
+    "account": "Music Assistant username",
+    "account_hint": "The Music Assistant account to use for this tile. Leave blank to use the screen-level username."
   }
 }
