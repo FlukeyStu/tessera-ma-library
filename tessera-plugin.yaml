@@ -41,3 +41,4 @@ tiles:
       - { id: list, kind: choice, label: list, hint: list_hint, default: playlist,
           choices: [{ value: playlist, label: playlists }, { value: artist, label: artists }, { value: track, label: tracks },
                     { value: radio, label: radio }, { value: podcast, label: podcasts }, { value: audiobook, label: audiobooks }] }
+      - { id: account, kind: text, label: account, hint: account_hint }
